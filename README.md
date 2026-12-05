@@ -83,6 +83,41 @@
 
 ## 部署
 
+### EdgeOne Pages 部署（免費版推薦）
+
+本分支已針對 **Tencent Cloud EdgeOne Pages（Makers）** 免費版完成適配，後端運行於新加坡節點（`ap-singapore`）的 Node.js Cloud Function，資料儲存使用 **EdgeOne Blob**（無需自建 Docker / Redis）。
+
+1. **安裝 CLI 並登入**
+   ```bash
+   npm i -g edgeone
+   edgeone login
+   ```
+2. **建立專案並設定環境變數**（於 EdgeOne Console 或使用 `edgeone makers env set`）：
+   - `NEXT_PUBLIC_STORAGE_TYPE=edgeone-blob`
+   - `EDGEONE_PAGES=1`
+   - `EDGEONE_BLOB_TOKEN=<你的 EdgeOne Pages API Token>`
+   - `EDGEONE_BLOB_PROJECT_ID=<你的 Pages Project ID，如 makers-xxxxxx>`
+   - `EDGEONE_BLOB_STORE=moontv`（選填，預設 `moontv`）
+   - `USERNAME=admin`、`PASSWORD=<你的管理員密碼>`
+3. **建置與部署**
+   ```bash
+   git checkout feature/edgeone-pages
+   pnpm install
+   edgeone makers deploy
+   ```
+4. **（選用）從既有的 Redis 遷移資料**
+   ```bash
+   EDGEONE_BLOB_TOKEN=... EDGEONE_BLOB_PROJECT_ID=... \
+     node scripts/migrate-redis-to-blob.mjs <redis-dump.json>
+   ```
+   > ⚠️ 遷移前建議先 redeploy 一次重置 warm function instances，避免記憶體快取覆蓋新資料。
+5. **綁定自訂網域**
+   - 在 EdgeOne Console「域名管理」新增自訂網域並完成 TXT 歸屬權驗證。
+   - 在 DNS 服務商（如 Cloudflare）新增顯式 `CNAME` 指向 EdgeOne 提供的位址（`*.pages.dnsoe*.com`），**務必關閉代理（DNS-only / 灰雲）**。
+   - 在 EdgeOne Console「HTTPS 配置」申請免費 SSL 憑證（自動驗證、90 天自動續簽）。
+
+---
+
 本项目**仅支持 Docker 或其他基于 Docker 的平台** 部署。
 
 ### zeabur 一键部署
@@ -389,7 +424,42 @@ v100.0.0 以上版本可配合 [Selene](https://github.com/MoonTechLab/Selene) �
 
 为了您的安全和避免潜在的法律风险，我们要求在部署时**强烈建议关闭公网注册**：
 
-### 部署要求
+### 部署
+
+### EdgeOne Pages 部署（免費版推薦）
+
+本分支已針對 **Tencent Cloud EdgeOne Pages（Makers）** 免費版完成適配，後端運行於新加坡節點（`ap-singapore`）的 Node.js Cloud Function，資料儲存使用 **EdgeOne Blob**（無需自建 Docker / Redis）。
+
+1. **安裝 CLI 並登入**
+   ```bash
+   npm i -g edgeone
+   edgeone login
+   ```
+2. **建立專案並設定環境變數**（於 EdgeOne Console 或使用 `edgeone makers env set`）：
+   - `NEXT_PUBLIC_STORAGE_TYPE=edgeone-blob`
+   - `EDGEONE_PAGES=1`
+   - `EDGEONE_BLOB_TOKEN=<你的 EdgeOne Pages API Token>`
+   - `EDGEONE_BLOB_PROJECT_ID=<你的 Pages Project ID，如 makers-xxxxxx>`
+   - `EDGEONE_BLOB_STORE=moontv`（選填，預設 `moontv`）
+   - `USERNAME=admin`、`PASSWORD=<你的管理員密碼>`
+3. **建置與部署**
+   ```bash
+   git checkout feature/edgeone-pages
+   pnpm install
+   edgeone makers deploy
+   ```
+4. **（選用）從既有的 Redis 遷移資料**
+   ```bash
+   EDGEONE_BLOB_TOKEN=... EDGEONE_BLOB_PROJECT_ID=... \
+     node scripts/migrate-redis-to-blob.mjs <redis-dump.json>
+   ```
+   > ⚠️ 遷移前建議先 redeploy 一次重置 warm function instances，避免記憶體快取覆蓋新資料。
+5. **綁定自訂網域**
+   - 在 EdgeOne Console「域名管理」新增自訂網域並完成 TXT 歸屬權驗證。
+   - 在 DNS 服務商（如 Cloudflare）新增顯式 `CNAME` 指向 EdgeOne 提供的位址（`*.pages.dnsoe*.com`），**務必關閉代理（DNS-only / 灰雲）**。
+   - 在 EdgeOne Console「HTTPS 配置」申請免費 SSL 憑證（自動驗證、90 天自動續簽）。
+
+---要求
 
 1. **设置环境变量 `PASSWORD`**：为您的实例设置一个强密码
 2. **仅供个人使用**：请勿将您的实例链接公开分享或传播
