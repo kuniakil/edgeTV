@@ -1,4 +1,18 @@
-# MoonTV
+# edgeTV (MoonTV EdgeOne Pages Edition)
+
+> 🌐 **Fork 說明**：本專案 fork 自 [MoonTV / LunaTV](https://github.com/MoonTechLab/LunaTV)（`v100.1.3`），並針對 **Tencent Cloud EdgeOne Pages 免費版（Cloud Functions + EdgeOne Blob）** 進行適配改造，無需自建 Docker 或 Redis 即可部署運行（`feature/edgeone-pages` 分支）。
+>
+> **主要改動**：
+> - 新增 `EdgeOneBlobStorage`（`src/lib/edgeone-blob.db.ts`），以 `@edgeone/pages-blob`（API Token 模式 + timeout 保護）取代 Redis。
+> - `next.config.js` 在 `EDGEONE_PAGES=1` 時停用 `output: 'standalone'` 與 `next-pwa`，相容 OpenNext SSR 打包。
+> - 隨附 `edgeone.json`（境外 `ap-singapore`）與 Redis → Blob 遷移腳本（`scripts/migrate-redis-to-blob.mjs`）。
+>
+> **EdgeOne Pages 必備環境變數**：
+> - `NEXT_PUBLIC_STORAGE_TYPE=edgeone-blob`
+> - `EDGEONE_PAGES=1`
+> - `EDGEONE_BLOB_TOKEN=<你的 EdgeOne Pages API Token>`
+> - `EDGEONE_BLOB_PROJECT_ID=<你的 Pages Project ID>`
+> - `EDGEONE_BLOB_STORE=moontv`（選填，預設 `moontv`）
 
 <div align="center">
   <img src="public/logo.png" alt="MoonTV Logo" width="120">
