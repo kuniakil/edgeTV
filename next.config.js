@@ -1,8 +1,12 @@
 /** @type {import('next').NextConfig} */
 /* eslint-disable @typescript-eslint/no-var-requires */
 
+// EdgeOne Pages 部署（OpenNext adapter）會自行處理 output，
+// 且 service worker 與 OpenNext 的 SSR 打包不相容，故在 EdgeOne 環境停用 PWA。
+const isEdgeOne = process.env.EDGEONE_PAGES === '1';
+
 const nextConfig = {
-  output: 'standalone',
+  ...(isEdgeOne ? {} : { output: 'standalone' }),
   eslint: {
     dirs: ['src'],
   },
@@ -69,11 +73,16 @@ const nextConfig = {
   },
 };
 
-const withPWA = require('next-pwa')({
-  dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
-  register: true,
-  skipWaiting: true,
-});
+// EdgeOne Pages：停用 PWA（service worker 會與 OpenNext SSR 打包衝突）
+if (isEdgeOne) {
+  module.exports = nextConfig;
+} else {
+  const withPWA = require('next-pwa')({
+    dest: 'public',
+    disable: process.env.NODE_ENV === 'development',
+    register: true,
+    skipWaiting: true,
+  });
 
-module.exports = withPWA(nextConfig);
+  module.exports = withPWA(nextConfig);
+}

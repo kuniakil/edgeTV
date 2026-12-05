@@ -1633,6 +1633,10 @@ function PlayPageClient() {
         if (process.env.NEXT_PUBLIC_STORAGE_TYPE === 'upstash') {
           interval = 20000;
         }
+        // EdgeOne Blob 為讀-改-寫模式，降低寫入頻率以減少併發覆寫
+        if (process.env.NEXT_PUBLIC_STORAGE_TYPE === 'edgeone-blob') {
+          interval = 20000;
+        }
         if (now - lastSaveTimeRef.current > interval) {
           saveCurrentPlayProgress();
           lastSaveTimeRef.current = now;

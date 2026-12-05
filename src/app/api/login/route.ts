@@ -13,6 +13,7 @@ const STORAGE_TYPE =
     | 'redis'
     | 'upstash'
     | 'kvrocks'
+    | 'edgeone-blob'
     | undefined) || 'localstorage';
 
 // 生成签名
