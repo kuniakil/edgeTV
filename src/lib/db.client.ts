@@ -87,6 +87,7 @@ const STORAGE_TYPE = (() => {
       | 'localstorage'
       | 'redis'
       | 'upstash'
+      | 'edgeone-blob'
       | undefined) ||
     'localstorage';
   return raw;

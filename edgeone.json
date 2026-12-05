@@ -1,0 +1,13 @@
+{
+  "name": "moontv-edge",
+  "build": {
+    "command": "pnpm gen:manifest && next build",
+    "target_file": ".edgeone"
+  },
+  "cloudFunctions": {
+    "maxDuration": 120,
+    "regions": {
+      "overseas": ["ap-singapore"]
+    }
+  }
+}
