@@ -45,15 +45,31 @@ function ensureStringArray(value: any[]): string[] {
 
 /**
  * 重試包裝器。Blob 的存取走網路，偶發性失敗（逾時、5xx）需要重試。
+ *
+ * ⚠️ SDK 的 COS 請求沒有自帶 timeout，若資料面連線卡住會一路掛到
+ * Cloud Function 逾時（504），整支 API route 跟著死掉。
+ * → 這裡額外加上單次操作的上限，讓失敗以例外形式快速回應。
  */
 async function withRetry<T>(
   operation: () => Promise<T>,
-  maxRetries = 3
+  maxRetries = 3,
+  timeoutMs = 20000
 ): Promise<T> {
   let lastError: unknown;
   for (let i = 0; i < maxRetries; i++) {
     try {
-      return await operation();
+      return await Promise.race([
+        operation(),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error(`Blob operation timed out after ${timeoutMs}ms`)
+              ),
+            timeoutMs
+          )
+        ),
+      ]);
     } catch (err: any) {
       lastError = err;
       const msg = String(err?.message || err);
@@ -90,12 +106,35 @@ export class EdgeOneBlobStorage implements IStorage {
    * 延遲取得 Store。
    *
    * Store 必須等到第一次實際存取時才建立，避免 build 期初始化失敗。
+   *
+   * 憑證來源有二：
+   * 1. `PAGES_BLOB_DEPLOY_CREDENTIAL`（平台在 runtime 注入）→ 走 SDK 預設路徑
+   * 2. `EDGEONE_BLOB_TOKEN` + `EDGEONE_BLOB_PROJECT_ID` → 走 SDK 的 **API token 模式**
+   *
+   * ⚠️ 實測：OpenNext 產生的 **Node.js Cloud Function 並不會被平台注入
+   * `PAGES_BLOB_DEPLOY_CREDENTIAL`**（`process.env` 讀不到），預設路徑會失敗。
+   * → 一律改用 API token 模式（SDK 明文支援：`getStore({name, token, projectId})`），
+   *   token 直接向 `https://blob-sts.edgeone.site/` 換取 STS 暫時憑證。
    */
   private getStore(): Store {
     if (!this.store) {
       const storeName = process.env.EDGEONE_BLOB_STORE || 'moontv';
-      this.store = getStore({ name: storeName, consistency: 'strong' });
-      console.log(`EdgeOne Blob store initialized: ${storeName}`);
+      const token = process.env.EDGEONE_BLOB_TOKEN;
+      const projectId = process.env.EDGEONE_BLOB_PROJECT_ID;
+      if (token && projectId) {
+        this.store = getStore({
+          name: storeName,
+          token,
+          projectId,
+          consistency: 'strong',
+        });
+        console.log(
+          `EdgeOne Blob store initialized (api-token mode): ${storeName}`
+        );
+      } else {
+        this.store = getStore({ name: storeName, consistency: 'strong' });
+        console.log(`EdgeOne Blob store initialized: ${storeName}`);
+      }
     }
     return this.store;
   }
