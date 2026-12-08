@@ -8,6 +8,7 @@
 > - 隨附 `edgeone.json`（境外 `ap-singapore`）與 Redis → Blob 遷移腳本（`scripts/migrate-redis-to-blob.mjs`）。
 >
 > ### 🧹 去廣告說明
+> - **Docker / K3s 自架（開箱即去廣告）**：本倉庫同步建置多架構 Docker 映像檔 `ghcr.io/kuniakil/edgetv:latest`（支援 `amd64` / `arm64`），直接拉取此映像檔部署於 Docker 或 K3s（搭配 Redis）即已內建完整的瀏覽器與 Selene 去廣告功能，無需額外設定。
 > - **瀏覽器播放**：內建結構化 HLS 去廣告過濾器（`src/lib/hls-ad-filter.ts`），自動識別並剔除與正片目錄不同的插入式切片廣告（支援相對/絕對路徑、`#EXT-X-DISCONTINUITY` 與 `KEY:METHOD=NONE` 清理）。
 > - **外部播放器（如 Selene）**：提供免登入的 m3u8 過濾代理端點 `/api/proxy/adfree/m3u8?url=`（以及對應金鑰代理 `/api/proxy/adfree/key?url=`）。在 Selene 設定的「去廣告代理網址」填入：
 >   ```
