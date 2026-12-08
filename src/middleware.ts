@@ -125,6 +125,7 @@ function shouldSkipAuth(pathname: string): boolean {
     '/icons/',
     '/logo.png',
     '/screenshot.png',
+    '/api/proxy/adfree',
   ];
 
   return skipPaths.some((path) => pathname.startsWith(path));

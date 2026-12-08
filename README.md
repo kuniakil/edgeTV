@@ -7,6 +7,14 @@
 > - `next.config.js` 在 `EDGEONE_PAGES=1` 時停用 `output: 'standalone'` 與 `next-pwa`，相容 OpenNext SSR 打包。
 > - 隨附 `edgeone.json`（境外 `ap-singapore`）與 Redis → Blob 遷移腳本（`scripts/migrate-redis-to-blob.mjs`）。
 >
+> ### 🧹 去廣告說明
+> - **瀏覽器播放**：內建結構化 HLS 去廣告過濾器（`src/lib/hls-ad-filter.ts`），自動識別並剔除與正片目錄不同的插入式切片廣告（支援相對/絕對路徑、`#EXT-X-DISCONTINUITY` 與 `KEY:METHOD=NONE` 清理）。
+> - **外部播放器（如 Selene）**：提供免登入的 m3u8 過濾代理端點 `/api/proxy/adfree/m3u8?url=`（以及對應金鑰代理 `/api/proxy/adfree/key?url=`）。在 Selene 設定的「去廣告代理網址」填入：
+>   ```
+>   https://<你的網域>/api/proxy/adfree/m3u8?url=
+>   ```
+> - **限制說明**：僅能過濾「m3u8 切片層級插入」的廣告；若廣告是片源本身壓製（hardcoded）在影片畫面中的（無獨立切片目錄或時間條連續無跳轉），則無法透過 m3u8 過濾移除。
+>
 > **EdgeOne Pages 必備環境變數**：
 > - `NEXT_PUBLIC_STORAGE_TYPE=edgeone-blob`
 > - `EDGEONE_PAGES=1`

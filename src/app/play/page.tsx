@@ -21,6 +21,7 @@ import {
   saveSkipConfig,
   subscribeToDataUpdates,
 } from '@/lib/db.client';
+import { filterHlsAds } from '@/lib/hls-ad-filter';
 import { SearchResult } from '@/lib/types';
 import { getVideoResolutionFromM3u8, processImageUrl } from '@/lib/utils';
 
@@ -635,8 +636,10 @@ function PlayPageClient() {
           ) {
             // 如果是m3u8文件，处理内容以移除广告分段
             if (response.data && typeof response.data === 'string') {
-              // 过滤掉广告段 - 实现更精确的广告过滤逻辑
-              response.data = filterAdsFromM3U8(response.data);
+              // 过滤掉广告段 - 使用結構化 HLS 廣告過濾器
+              response.data = filterHlsAds(response.data, {
+                baseUrl: response.url || context?.url,
+              }).content;
             }
             return onSuccess(response, stats, context, null);
           };
